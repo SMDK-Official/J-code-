@@ -9,7 +9,6 @@ use std::sync::Mutex;
 use std::sync::mpsc;
 use std::time::Duration;
 use tempfile::TempDir;
-
 struct SharedEnvLock;
 
 static ENV_LOCK: SharedEnvLock = SharedEnvLock;
@@ -2977,3 +2976,4 @@ model_catalog = false
 
     jcode_base::config::invalidate_config_cache();
 }
+include!("openrouter_stream_options_tests.rs");
