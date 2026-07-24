@@ -45,6 +45,7 @@ include!("tests/todo_card.rs");
 include!("tests/issue_496_input_routing.rs");
 include!("tests/issue_544_paste_enter.rs");
 include!("tests/issue_497_copy_ctrl_c.rs");
+include!("tests/spinner_slash_commands.rs");
 
 #[test]
 fn kv_cache_signature_prefix_match_allows_appended_messages() {

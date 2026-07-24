@@ -229,62 +229,9 @@ pub(super) fn debug_response_path() -> PathBuf {
     std::env::temp_dir().join("jcode_debug_response")
 }
 
-/// Parse rate limit reset time from error message
-/// Returns the Duration until rate limit resets, if this is a rate limit error
-pub(super) fn parse_rate_limit_error(error: &str) -> Option<Duration> {
-    let error_lower = error.to_lowercase();
-
-    if !error_lower.contains("rate limit")
-        && !error_lower.contains("rate_limit")
-        && !error_lower.contains("429")
-        && !error_lower.contains("too many requests")
-        && !error_lower.contains("hit your limit")
-    {
-        return None;
-    }
-
-    if let Some(idx) = error_lower.find("retry") {
-        let after = &error_lower[idx..];
-        for word in after.split_whitespace() {
-            if let Ok(secs) = word
-                .trim_matches(|c: char| !c.is_ascii_digit())
-                .parse::<u64>()
-                && secs > 0
-                && secs < 86400
-            {
-                return Some(Duration::from_secs(secs));
-            }
-        }
-    }
-
-    if let Some(idx) = error_lower.find("resets") {
-        let after = &error_lower[idx..];
-        for word in after.split_whitespace() {
-            let word = word.trim_matches(|c: char| c == '·' || c == ' ');
-            if (word.ends_with("am") || word.ends_with("pm"))
-                && let Some(duration) = parse_clock_time_to_duration(word)
-            {
-                return Some(duration);
-            }
-        }
-    }
-
-    if let Some(idx) = error_lower.find("reset") {
-        let after = &error_lower[idx..];
-        for word in after.split_whitespace() {
-            if let Ok(secs) = word
-                .trim_matches(|c: char| !c.is_ascii_digit())
-                .parse::<u64>()
-                && secs > 0
-                && secs < 86400
-            {
-                return Some(Duration::from_secs(secs));
-            }
-        }
-    }
-
-    None
-}
+#[path = "helpers_rate_limit_parse.rs"]
+mod rate_limit_parse;
+pub(super) use rate_limit_parse::parse_rate_limit_error;
 
 pub(super) fn is_context_limit_error(error: &str) -> bool {
     if crate::provider::openai_request::is_openai_encrypted_content_too_large_error(error) {

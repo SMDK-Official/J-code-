@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "openai_rate_limit_format.rs"]
+mod openai_rate_limit_format;
+use self::openai_rate_limit_format::format_rate_limit_error;
 /// Effective websocket completion/idle budget in seconds. Uses the built-in
 /// default, extended by `[provider] stream_idle_timeout_secs` when the user
 /// raises it above the default so slow reasoning models don't get cut off at
@@ -219,12 +222,9 @@ pub(super) async fn stream_response(
             }
         }
 
-        // For rate limits, include retry info in the error
+        // For rate limits, format structured payloads into a readable message.
         let msg = if status == StatusCode::TOO_MANY_REQUESTS {
-            let wait_info = retry_after
-                .map(|hint| format!(" (retry after {}s)", hint.remaining().as_secs()))
-                .unwrap_or_default();
-            format!("Rate limited{}: {}", wait_info, body)
+            format_rate_limit_error(&body, retry_after.map(|hint| hint.remaining()))
         } else {
             format!("OpenAI API error {}: {}", status, body)
         };

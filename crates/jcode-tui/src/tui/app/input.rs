@@ -1352,9 +1352,10 @@ impl App {
                     "🛑 Todo completion gate: abrupt confidence increase needs independent validation."
                 };
                 self.push_display_message(DisplayMessage::system(notice));
-                self.hidden_queued_system_messages.push(
-                    super::commands::build_todo_confidence_summary_message(&todos),
-                );
+                // User-role content: reminder-only turns read as empty user
+                // messages and models answer instead of re-validating.
+                let summary = super::commands::build_todo_confidence_summary_message(&todos);
+                self.queued_messages.push(summary);
                 self.pending_queued_dispatch = true;
                 return true;
             }
